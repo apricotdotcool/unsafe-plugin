@@ -1,0 +1,16 @@
+{
+  "name": "unsafe",
+  "description": "UNSAFE: catches outdated engineering practices and recommends modern alternatives",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jeremy Carbaugh"
+  },
+  "license": "MIT",
+  "keywords": [
+    "sdlc",
+    "devops",
+    "agile",
+    "engineering-productivity",
+    "governance"
+  ]
+}

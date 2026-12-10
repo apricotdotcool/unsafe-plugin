@@ -1,0 +1,14 @@
+{
+  "name": "unsafe",
+  "description": "UNSAFE: a plugin that catches outdated engineering practices",
+  "owner": {
+    "name": "Jeremy Carbaugh"
+  },
+  "plugins": [
+    {
+      "name": "unsafe",
+      "source": "./",
+      "description": "UNSAFE: catches outdated engineering practices and recommends modern alternatives"
+    }
+  ]
+}
