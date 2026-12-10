@@ -1,0 +1,91 @@
+name: Build skill ZIP
+
+# On a vX.Y.Z tag pushed to a commit on main, packages skills/unsafe as a
+# ZIP for upload to claude.ai and the Claude desktop app and publishes it as
+# the `vX.Y.Z` GitHub release.
+#
+# Each release carries two copies of the same ZIP:
+# - unsafe-X.Y.Z.zip, a versioned name for a fixed copy;
+# - unsafe.zip, so releases/latest/download/unsafe.zip always serves the
+#   newest release (the README links there).
+#
+# The tag must match `version` in .claude-plugin/plugin.json, which Claude Code
+# reads to decide whether an installed plugin has an update. Tags with a
+# pre-release suffix (v1.2.0-rc.1) become prereleases and are never "Latest".
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-skill-zip-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  SKILL: unsafe
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag
+        id: meta
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG points at ${GITHUB_SHA::7}, which is not on main. Tag a commit on main."
+            exit 1
+          fi
+          version="${TAG#v}"
+          manifest=$(jq -r '.version // empty' .claude-plugin/plugin.json)
+          if [ "$version" != "$manifest" ]; then
+            echo "::error file=.claude-plugin/plugin.json::tag $TAG does not match version '$manifest'. Bump the version, merge, then tag."
+            exit 1
+          fi
+          name=$(awk '/^---$/{n++; next} n==1 && /^name:/{print $2; exit}' "skills/$SKILL/SKILL.md")
+          if [ "$name" != "$SKILL" ]; then
+            echo "::error file=skills/$SKILL/SKILL.md::name is '$name', expected '$SKILL' (must match the folder name)"
+            exit 1
+          fi
+          prerelease=false
+          [[ "$version" == *-* ]] && prerelease=true
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: Build ZIP
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          (cd skills && zip -r -X "../$SKILL.zip" "$SKILL" -x '*.DS_Store')
+          cp "$SKILL.zip" "$SKILL-$VERSION.zip"
+          unzip -l "$SKILL.zip"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists; replacing its ZIPs."
+          else
+            flags=(--verify-tag --title "unSAFe $VERSION" --generate-notes)
+            if [ "$PRERELEASE" = true ]; then
+              flags+=(--prerelease --latest=false)
+            else
+              flags+=(--latest)
+            fi
+            gh release create "$TAG" "${flags[@]}"
+          fi
+          gh release upload "$TAG" "$SKILL-$VERSION.zip" "$SKILL.zip" --clobber
