@@ -1,6 +1,6 @@
 # UNSAFE
 
-(╯°□°)╯︵ ┻━┻
+![You sure about that?](https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbzRnNmZ2aHJiaGp2MjdrcmRvcWV2a2xsZGczaTV3bnd0cW83NGt1MyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/bjB3gtFvREqqr5NAHW/giphy.gif)
 
 A Claude Code plugin that notices when you are about to formalize a practice the industry quietly retired, says so, and tells you what replaced it.
 
