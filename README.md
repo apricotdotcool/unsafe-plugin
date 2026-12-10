@@ -45,7 +45,16 @@ The catalog lives in [`skills/unsafe/references/`](skills/unsafe/references/). I
 
 ## Install
 
-From a local checkout:
+In Claude Code, add this repository as a marketplace and install the plugin from it:
+
+```
+/plugin marketplace add apricotdotcool/unsafe-plugin
+/plugin install unsafe@unsafe
+```
+
+To pick up later changes, run `/plugin marketplace update unsafe`.
+
+From a local checkout instead:
 
 ```
 /plugin marketplace add /path/to/unsafe-plugin
@@ -55,8 +64,26 @@ From a local checkout:
 Or try it for one session without installing, which requires no approval from anyone:
 
 ```
-claude --plugin-dir /path/to/unsafe-plugin
+git clone https://github.com/apricotdotcool/unsafe-plugin.git
+claude --plugin-dir ./unsafe-plugin
 ```
+
+### claude.ai and the Claude desktop app
+
+claude.ai and the desktop app take a skill as a ZIP upload rather than a plugin. Build the ZIP from a clone, with the `unsafe` folder at the top level of the archive:
+
+```
+git clone https://github.com/apricotdotcool/unsafe-plugin.git
+cd unsafe-plugin/skills
+zip -r ../../unsafe.zip unsafe
+```
+
+Skills need code execution, so first check that it is on: on an individual plan, in **Settings > Capabilities**, where it is called *Code execution and file creation* or *Create and edit files*. Then upload the ZIP:
+
+- **claude.ai:** go to **Customize > Skills**, select **Add**, then **Upload skill**, and choose `unsafe.zip`.
+- **Desktop app:** select **Customize** in the sidebar, then **Skills** (or **Plugins**, if that is what the sidebar shows), then **Add > Upload skill**. If the menu offers **Upload plugin** instead, use that.
+
+The menu labels have moved between app versions, so follow what your screen says if it differs. On Team and Enterprise plans an admin has to allow skill uploads first, or can install the skill for everyone from **Organization settings > Plugins & skills**. An uploaded skill is personal to your account. The `/unsafe:unsafe` command is Claude Code only. Elsewhere, ask Claude to audit a process document and the skill picks it up from there.
 
 ## Test
 
