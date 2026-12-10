@@ -70,7 +70,7 @@ claude --plugin-dir ./unsafe-plugin
 
 ### claude.ai and the Claude desktop app
 
-claude.ai and the desktop app take a skill as a ZIP upload rather than a plugin. Download [`unsafe.zip`](https://github.com/apricotdotcool/unsafe-plugin/releases/download/skill-latest/unsafe.zip), which is rebuilt from `main` whenever the skill changes. For a fixed copy, each version has its own ZIP on the [releases page](https://github.com/apricotdotcool/unsafe-plugin/releases).
+claude.ai and the desktop app take a skill as a ZIP upload rather than a plugin. Download [`unsafe.zip`](https://github.com/apricotdotcool/unsafe-plugin/releases/latest/download/unsafe.zip) from the latest release. Earlier versions are on the [releases page](https://github.com/apricotdotcool/unsafe-plugin/releases).
 
 To build it yourself instead, zip from a clone with the `unsafe` folder at the top level of the archive:
 
@@ -104,7 +104,15 @@ The plugin's own release gate is a command you can run, not a meeting you have t
 
 ## Release
 
-Bump `version` in `.claude-plugin/plugin.json` and merge to `main`. The [build workflow](.github/workflows/build-skill-zip.yml) creates a `v<version>` release with `unsafe-<version>.zip` attached, and Claude Code users see the new version as an update. Skill changes merged without a version bump still refresh the rolling `skill-latest` ZIP, but do not create a release. There is no release train; a release is whenever you bump the number.
+1. Bump `version` in `.claude-plugin/plugin.json` and merge to `main`. Claude Code users who installed from this repository see the new version as an update from here.
+2. Tag that commit on `main` with the same version, and push the tag:
+
+   ```
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+
+The [build workflow](.github/workflows/build-skill-zip.yml) checks that the tag is on `main` and matches `plugin.json`, then publishes a `v1.1.0` release with the claude.ai / desktop ZIP attached. A tag with a suffix, such as `v1.1.0-rc.1`, becomes a prerelease and leaves the latest download alone. There is no release train; a release is whenever you push a tag.
 
 ## Layout
 
@@ -113,7 +121,7 @@ Bump `version` in `.claude-plugin/plugin.json` and merge to `main`. The [build w
   plugin.json          plugin manifest
   marketplace.json     lets this repo be added as a single-plugin marketplace
 .github/workflows/
-  build-skill-zip.yml  builds the claude.ai / desktop ZIP and cuts releases
+  build-skill-zip.yml  builds the claude.ai / desktop ZIP on version tags
 skills/unsafe/
   SKILL.md             when to activate, how to respond, calibration, voice
   references/          the catalog, loaded on demand by topic
